@@ -22,6 +22,7 @@ int main(void)
 
     Texture2D gridTexture = LoadTexture("assets/open.png");
     Texture2D mineTexture = LoadTexture("assets/mine.png");
+    Texture2D mineExplodedTexture = LoadTexture("assets/exploded.png");
 
     // Mines will be placed at random while keeping count of placed mines to avoid overlapping mines
     int minesPlaced = 0;
@@ -38,9 +39,22 @@ int main(void)
         }
     }
 
+    bool gameOver = false;
+
     // Main game loop
     while (!WindowShouldClose())
     {
+        if (!gameOver && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+        {
+            int row = GetMouseY() / CELL;
+            int column = GetMouseX() / CELL;
+
+            if (mines[row][column] == 1)
+            {
+                mines[row][column] = 2;
+                gameOver = true;
+            }
+        }
         BeginDrawing();
 
             ClearBackground(RAYWHITE);
@@ -56,6 +70,10 @@ int main(void)
                     {
                       DrawTextureEx(mineTexture, position, 0.0f, SCALE, WHITE);
                     }
+                    else if (mines[row][column] == 2)
+                    {
+                      DrawTextureEx(mineExplodedTexture, position, 0.0f, SCALE, WHITE);
+                    }
                     else
                     {
                         DrawTextureEx(gridTexture, position, 0.0f, SCALE, WHITE);
@@ -69,6 +87,7 @@ int main(void)
     // Always make sure to unload assets once the game closes
     UnloadTexture(gridTexture);
     UnloadTexture(mineTexture);
+    UnloadTexture(mineExplodedTexture);
     CloseWindow();
 
     return 0;
