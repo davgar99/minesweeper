@@ -1,5 +1,4 @@
 #include <raylib.h>
-#include <stdio.h>
 
 #define GRID_SIZE 9
 #define TILE_SIZE 16
@@ -24,62 +23,69 @@ int main(void)
     Texture2D mineTexture = LoadTexture("assets/mine.png");
     Texture2D mineExplodedTexture = LoadTexture("assets/exploded.png");
 
-    // Mines will be placed at random while keeping count of placed mines to avoid overlapping mines
-    int minesPlaced = 0;
-
-    while (minesPlaced < MINE_COUNT)
-    {
-        int row = GetRandomValue(0, GRID_SIZE - 1);
-        int column = GetRandomValue(0, GRID_SIZE - 1);
-
-        if (mines[row][column] == 0)
-        {
-            mines[row][column] = 1;
-            minesPlaced++;
-        }
-    }
-
     bool gameOver = false;
+    bool firstClick = true;
 
     // Main game loop
     while (!WindowShouldClose())
     {
+        // Check if player clicked on a mine and then enter game over
         if (!gameOver && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         {
-            int row = GetMouseY() / CELL;
-            int column = GetMouseX() / CELL;
+            int clickRow = GetMouseY() / CELL;
+            int clickColumn = GetMouseX() / CELL;
 
-            if (mines[row][column] == 1)
+            // First click is always safe, so we will place mines after the first click
+            if (firstClick)
             {
-                mines[row][column] = 2;
+                // Mines will be placed at random while keeping count of placed mines to avoid overlapping mines
+                int minesPlaced = 0;
+
+                while (minesPlaced < MINE_COUNT)
+                {
+                    int row = GetRandomValue(0, GRID_SIZE - 1);
+                    int column = GetRandomValue(0, GRID_SIZE - 1);
+
+                    if (mines[row][column] == 0 && !(row == clickRow && column == clickColumn))
+                    {
+                        mines[row][column] = 1;
+                        minesPlaced++;
+                    }
+                }
+                firstClick = false;
+            }
+
+            if (mines[clickRow][clickColumn] == 1)
+            {
+                mines[clickRow][clickColumn] = 2;
                 gameOver = true;
             }
         }
         BeginDrawing();
 
-            ClearBackground(RAYWHITE);
+        ClearBackground(RAYWHITE);
 
-            // Draw grid and place textures accordingly
-            for (int row = 0; row < GRID_SIZE; row++)
+        // Draw grid and place textures accordingly
+        for (int row = 0; row < GRID_SIZE; row++)
+        {
+            for (int column = 0; column < GRID_SIZE; column++)
             {
-                for (int column = 0; column < GRID_SIZE; column++)
-                {
-                    Vector2 position = {column * CELL, row * CELL};
+                Vector2 position = {column * CELL, row * CELL};
 
-                    if (mines[row][column] == 1)
-                    {
-                      DrawTextureEx(mineTexture, position, 0.0f, SCALE, WHITE);
-                    }
-                    else if (mines[row][column] == 2)
-                    {
-                      DrawTextureEx(mineExplodedTexture, position, 0.0f, SCALE, WHITE);
-                    }
-                    else
-                    {
-                        DrawTextureEx(gridTexture, position, 0.0f, SCALE, WHITE);
-                    }
+                if (mines[row][column] == 1)
+                {
+                    DrawTextureEx(mineTexture, position, 0.0f, SCALE, WHITE);
+                }
+                else if (mines[row][column] == 2)
+                {
+                    DrawTextureEx(mineExplodedTexture, position, 0.0f, SCALE, WHITE);
+                }
+                else
+                {
+                    DrawTextureEx(gridTexture, position, 0.0f, SCALE, WHITE);
                 }
             }
+        }
 
         EndDrawing();
     }
@@ -91,5 +97,4 @@ int main(void)
     CloseWindow();
 
     return 0;
-
 }
