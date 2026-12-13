@@ -5,13 +5,13 @@
       "label": "build",
       "type": "shell",
       "command": "gcc",
-      "args": ["main.c", "-g", "-Wextra", "-Wall", "-lraylib", "-o", "main"],
+      "args": ["main.c", "-g", "-Wextra", "-Wall", "-lraylib", "-o", "minesweeper"],
       "problemMatcher": ["$gcc"]
     },
     {
       "label": "build and run",
       "type": "shell",
-      "command": "./main",
+      "command": "./minesweeper",
       "dependsOn": "build",
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": []
