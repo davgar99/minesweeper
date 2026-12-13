@@ -8,6 +8,31 @@
 
 int mines[GRID_SIZE][GRID_SIZE] = {0};
 
+void DrawGameBoard(Texture2D gridTexture, Texture2D mineTexture, Texture2D mineExplodedTexture)
+{
+    // Draw grid and place textures accordingly
+    for (int row = 0; row < GRID_SIZE; row++)
+    {
+        for (int column = 0; column < GRID_SIZE; column++)
+        {
+            Vector2 position = {column * CELL, row * CELL};
+
+            if (mines[row][column] == 1)
+            {
+                DrawTextureEx(mineTexture, position, 0.0f, SCALE, WHITE);
+            }
+            else if (mines[row][column] == 2)
+            {
+                DrawTextureEx(mineExplodedTexture, position, 0.0f, SCALE, WHITE);
+            }
+            else
+            {
+                DrawTextureEx(gridTexture, position, 0.0f, SCALE, WHITE);
+            }
+        }
+    }
+}
+
 int main(void)
 {
     // Game window size will be the same size as the game board
@@ -65,27 +90,7 @@ int main(void)
 
         ClearBackground(RAYWHITE);
 
-        // Draw grid and place textures accordingly
-        for (int row = 0; row < GRID_SIZE; row++)
-        {
-            for (int column = 0; column < GRID_SIZE; column++)
-            {
-                Vector2 position = {column * CELL, row * CELL};
-
-                if (mines[row][column] == 1)
-                {
-                    DrawTextureEx(mineTexture, position, 0.0f, SCALE, WHITE);
-                }
-                else if (mines[row][column] == 2)
-                {
-                    DrawTextureEx(mineExplodedTexture, position, 0.0f, SCALE, WHITE);
-                }
-                else
-                {
-                    DrawTextureEx(gridTexture, position, 0.0f, SCALE, WHITE);
-                }
-            }
-        }
+        DrawGameBoard(gridTexture, mineTexture, mineExplodedTexture);
 
         EndDrawing();
     }
