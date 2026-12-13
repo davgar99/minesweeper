@@ -7,8 +7,9 @@
 #define MINE_COUNT 10
 
 int mines[GRID_SIZE][GRID_SIZE] = {0};
+int numbers[GRID_SIZE][GRID_SIZE] = {0};
 
-void DrawGameBoard(Texture2D gridTexture, Texture2D mineTexture, Texture2D mineExplodedTexture)
+void drawGameBoard(Texture2D gridTexture, Texture2D mineTexture, Texture2D mineExplodedTexture, Texture2D numberTextures[])
 {
     // Draw grid and place textures accordingly
     for (int row = 0; row < GRID_SIZE; row++)
@@ -25,9 +26,51 @@ void DrawGameBoard(Texture2D gridTexture, Texture2D mineTexture, Texture2D mineE
             {
                 DrawTextureEx(mineExplodedTexture, position, 0.0f, SCALE, WHITE);
             }
+            else if (numbers[row][column] > 0)
+            {
+                DrawTextureEx(numberTextures[numbers[row][column]], position, 0.0f, SCALE, WHITE);
+            }
             else
             {
                 DrawTextureEx(gridTexture, position, 0.0f, SCALE, WHITE);
+            }
+        }
+    }
+}
+
+// Count the number of mines around a given cell
+int countMinesAround(int row, int column)
+{
+    int count = 0;
+
+    for (int rowOffset = -1; rowOffset <= 1; rowOffset++)
+    {
+        for (int columnOffset = -1; columnOffset <= 1; columnOffset++)
+        {
+            int newRow = row + rowOffset;
+            int newColumn = column + columnOffset;
+
+            if (newRow >= 0 && newRow < GRID_SIZE && newColumn >= 0 && newColumn < GRID_SIZE)
+            {
+                if (mines[newRow][newColumn] == 1)
+                {
+                    count++;
+                }
+            }
+        }
+    }
+    return count;
+}
+
+void fillNumbers(void)
+{
+    for (int row = 0; row < GRID_SIZE; row++)
+    {
+        for (int column = 0; column < GRID_SIZE; column++)
+        {
+            if (mines[row][column] == 0)
+            {
+                numbers[row][column] = countMinesAround(row, column);
             }
         }
     }
@@ -47,6 +90,15 @@ int main(void)
     Texture2D gridTexture = LoadTexture("assets/open.png");
     Texture2D mineTexture = LoadTexture("assets/mine.png");
     Texture2D mineExplodedTexture = LoadTexture("assets/exploded.png");
+    Texture2D numberTextures[9] = {
+        [1] = LoadTexture("assets/num_1.png"),
+        [2] = LoadTexture("assets/num_2.png"),
+        [3] = LoadTexture("assets/num_3.png"),
+        [4] = LoadTexture("assets/num_4.png"),
+        [5] = LoadTexture("assets/num_5.png"),
+        [6] = LoadTexture("assets/num_6.png"),
+        [7] = LoadTexture("assets/num_7.png"),
+        [8] = LoadTexture("assets/num_8.png")};
 
     bool gameOver = false;
     bool firstClick = true;
@@ -77,6 +129,7 @@ int main(void)
                         minesPlaced++;
                     }
                 }
+                fillNumbers();
                 firstClick = false;
             }
 
@@ -90,7 +143,7 @@ int main(void)
 
         ClearBackground(RAYWHITE);
 
-        DrawGameBoard(gridTexture, mineTexture, mineExplodedTexture);
+        drawGameBoard(gridTexture, mineTexture, mineExplodedTexture, numberTextures);
 
         EndDrawing();
     }
@@ -99,6 +152,10 @@ int main(void)
     UnloadTexture(gridTexture);
     UnloadTexture(mineTexture);
     UnloadTexture(mineExplodedTexture);
+    for (int i = 1; i <= 8; i++)
+    {
+        UnloadTexture(numberTextures[i]);
+    }
     CloseWindow();
 
     return 0;
