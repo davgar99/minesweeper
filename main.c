@@ -129,6 +129,8 @@ int main(void)
             int clickRow = GetMouseY() / CELL;
             int clickColumn = GetMouseX() / CELL;
 
+            revealedTiles[clickRow][clickColumn] = 1;
+
             // First click is always safe, so we will place mines after the first click
             if (firstClick)
             {
