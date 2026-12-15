@@ -114,6 +114,20 @@ void revealTiles(int row, int column)
     }
 }
 
+void revealAllMines(void)
+{
+    for (int row = 0; row < GRID_SIZE; row++)
+    {
+        for (int column = 0; column < GRID_SIZE; column++)
+        {
+            if (mines[row][column] == 1)
+            {
+                revealedTiles[row][column] = 1;
+            }
+        }
+    }
+}
+
 int main(void)
 {
     // Game window size will be the same size as the game board
@@ -177,6 +191,7 @@ int main(void)
             if (mines[clickRow][clickColumn] == 1)
             {
                 mines[clickRow][clickColumn] = 2;
+                revealAllMines();
                 gameOver = true;
             }
         }
