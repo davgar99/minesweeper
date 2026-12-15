@@ -22,7 +22,7 @@ void drawGameBoard(Texture2D hoverTile, Texture2D hiddenTile, Texture2D openTile
         {
             Vector2 position = {column * CELL, row * CELL};
 
-            if (revealedTiles[row][column] == 0 )
+            if (revealedTiles[row][column] == 0)
             {
                 if (row == hoverRow && column == hoverColumn)
                 {
@@ -91,6 +91,29 @@ void fillNumbers(void)
     }
 }
 
+void revealTiles(int row, int column)
+{
+    if (row < 0 || row >= GRID_SIZE || column < 0 || column >= GRID_SIZE)
+    {
+        return;
+    }
+    if (revealedTiles[row][column] == 1)
+    {
+        return;
+    }
+    revealedTiles[row][column] = 1;
+    if (numbers[row][column] == 0 && mines[row][column] == 0)
+    {
+        for (int rowOffset = -1; rowOffset <= 1; rowOffset++)
+        {
+            for (int columnOffset = -1; columnOffset <= 1; columnOffset++)
+            {
+                revealTiles(row + rowOffset, column + columnOffset);
+            }
+        }
+    }
+}
+
 int main(void)
 {
     // Game window size will be the same size as the game board
@@ -129,8 +152,6 @@ int main(void)
             int clickRow = GetMouseY() / CELL;
             int clickColumn = GetMouseX() / CELL;
 
-            revealedTiles[clickRow][clickColumn] = 1;
-
             // First click is always safe, so we will place mines after the first click
             if (firstClick)
             {
@@ -151,6 +172,7 @@ int main(void)
                 fillNumbers();
                 firstClick = false;
             }
+            revealTiles(clickRow, clickColumn);
 
             if (mines[clickRow][clickColumn] == 1)
             {
