@@ -8,9 +8,13 @@
 
 int mines[GRID_SIZE][GRID_SIZE] = {0};
 int numbers[GRID_SIZE][GRID_SIZE] = {0};
+int revealedTiles[GRID_SIZE][GRID_SIZE] = {0};
 
-void drawGameBoard(Texture2D gridTexture, Texture2D mineTexture, Texture2D mineExplodedTexture, Texture2D numberTextures[])
+void drawGameBoard(Texture2D hoverTile, Texture2D hiddenTile, Texture2D openTile, Texture2D mineTile, Texture2D mineExplodedTile, Texture2D numberTile[])
 {
+    int hoverRow = GetMouseY() / CELL;
+    int hoverColumn = GetMouseX() / CELL;
+
     // Draw grid and place textures accordingly
     for (int row = 0; row < GRID_SIZE; row++)
     {
@@ -18,21 +22,32 @@ void drawGameBoard(Texture2D gridTexture, Texture2D mineTexture, Texture2D mineE
         {
             Vector2 position = {column * CELL, row * CELL};
 
-            if (mines[row][column] == 1)
+            if (revealedTiles[row][column] == 0 )
             {
-                DrawTextureEx(mineTexture, position, 0.0f, SCALE, WHITE);
+                if (row == hoverRow && column == hoverColumn)
+                {
+                    DrawTextureEx(hoverTile, position, 0.0f, SCALE, WHITE);
+                }
+                else
+                {
+                    DrawTextureEx(hiddenTile, position, 0.0f, SCALE, WHITE);
+                }
+            }
+            else if (mines[row][column] == 1)
+            {
+                DrawTextureEx(mineTile, position, 0.0f, SCALE, WHITE);
             }
             else if (mines[row][column] == 2)
             {
-                DrawTextureEx(mineExplodedTexture, position, 0.0f, SCALE, WHITE);
+                DrawTextureEx(mineExplodedTile, position, 0.0f, SCALE, WHITE);
             }
             else if (numbers[row][column] > 0)
             {
-                DrawTextureEx(numberTextures[numbers[row][column]], position, 0.0f, SCALE, WHITE);
+                DrawTextureEx(numberTile[numbers[row][column]], position, 0.0f, SCALE, WHITE);
             }
             else
             {
-                DrawTextureEx(gridTexture, position, 0.0f, SCALE, WHITE);
+                DrawTextureEx(openTile, position, 0.0f, SCALE, WHITE);
             }
         }
     }
@@ -87,10 +102,12 @@ int main(void)
     InitWindow(screenWidth, screenHeight, gameTitle);
     SetTargetFPS(gameFPS);
 
-    Texture2D gridTexture = LoadTexture("assets/open.png");
-    Texture2D mineTexture = LoadTexture("assets/mine.png");
-    Texture2D mineExplodedTexture = LoadTexture("assets/exploded.png");
-    Texture2D numberTextures[9] = {
+    Texture2D hoverTile = LoadTexture("assets/hover.png");
+    Texture2D hiddenTile = LoadTexture("assets/hidden.png");
+    Texture2D openTile = LoadTexture("assets/open.png");
+    Texture2D mineTile = LoadTexture("assets/mine.png");
+    Texture2D mineExplodedTile = LoadTexture("assets/exploded.png");
+    Texture2D numberTile[9] = {
         [1] = LoadTexture("assets/num_1.png"),
         [2] = LoadTexture("assets/num_2.png"),
         [3] = LoadTexture("assets/num_3.png"),
@@ -143,18 +160,20 @@ int main(void)
 
         ClearBackground(RAYWHITE);
 
-        drawGameBoard(gridTexture, mineTexture, mineExplodedTexture, numberTextures);
+        drawGameBoard(hoverTile, hiddenTile, openTile, mineTile, mineExplodedTile, numberTile);
 
         EndDrawing();
     }
 
     // Always make sure to unload assets once the game closes
-    UnloadTexture(gridTexture);
-    UnloadTexture(mineTexture);
-    UnloadTexture(mineExplodedTexture);
+    UnloadTexture(hoverTile);
+    UnloadTexture(hiddenTile);
+    UnloadTexture(openTile);
+    UnloadTexture(mineTile);
+    UnloadTexture(mineExplodedTile);
     for (int i = 1; i <= 8; i++)
     {
-        UnloadTexture(numberTextures[i]);
+        UnloadTexture(numberTile[i]);
     }
     CloseWindow();
 
