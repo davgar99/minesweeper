@@ -9,8 +9,9 @@
 int mines[GRID_SIZE][GRID_SIZE] = {0};
 int numbers[GRID_SIZE][GRID_SIZE] = {0};
 int revealedTiles[GRID_SIZE][GRID_SIZE] = {0};
+int flaggedTiles[GRID_SIZE][GRID_SIZE] = {0};
 
-void drawGameBoard(Texture2D hoverTile, Texture2D hiddenTile, Texture2D openTile, Texture2D mineTile, Texture2D mineExplodedTile, Texture2D numberTile[])
+void drawGameBoard(Texture2D hoverTile, Texture2D hiddenTile, Texture2D openTile, Texture2D flagTile, Texture2D mineTile, Texture2D mineExplodedTile, Texture2D numberTile[])
 {
     int hoverRow = GetMouseY() / CELL;
     int hoverColumn = GetMouseX() / CELL;
@@ -24,7 +25,11 @@ void drawGameBoard(Texture2D hoverTile, Texture2D hiddenTile, Texture2D openTile
 
             if (revealedTiles[row][column] == 0)
             {
-                if (row == hoverRow && column == hoverColumn)
+                if (flaggedTiles[row][column] == 1)
+                {
+                    DrawTextureEx(flagTile, position, 0.0f, SCALE, WHITE);
+                }
+                else if (row == hoverRow && column == hoverColumn)
                 {
                     DrawTextureEx(hoverTile, position, 0.0f, SCALE, WHITE);
                 }
@@ -91,13 +96,17 @@ void fillNumbers(void)
     }
 }
 
-void revealTiles(int row, int column)
+void revealOpenTiles(int row, int column)
 {
     if (row < 0 || row >= GRID_SIZE || column < 0 || column >= GRID_SIZE)
     {
         return;
     }
     if (revealedTiles[row][column] == 1)
+    {
+        return;
+    }
+    if (flaggedTiles[row][column] == 1)
     {
         return;
     }
@@ -108,7 +117,7 @@ void revealTiles(int row, int column)
         {
             for (int columnOffset = -1; columnOffset <= 1; columnOffset++)
             {
-                revealTiles(row + rowOffset, column + columnOffset);
+                revealOpenTiles(row + rowOffset, column + columnOffset);
             }
         }
     }
@@ -142,6 +151,7 @@ int main(void)
     Texture2D hoverTile = LoadTexture("assets/hover.png");
     Texture2D hiddenTile = LoadTexture("assets/hidden.png");
     Texture2D openTile = LoadTexture("assets/open.png");
+    Texture2D flagTile = LoadTexture("assets/flag.png");
     Texture2D mineTile = LoadTexture("assets/mine.png");
     Texture2D mineExplodedTile = LoadTexture("assets/exploded.png");
     Texture2D numberTile[9] = {
@@ -166,40 +176,54 @@ int main(void)
             int clickRow = GetMouseY() / CELL;
             int clickColumn = GetMouseX() / CELL;
 
-            // First click is always safe, so we will place mines after the first click
-            if (firstClick)
+            if (flaggedTiles[clickRow][clickColumn] == 0)
             {
-                // Mines will be placed at random while keeping count of placed mines to avoid overlapping mines
-                int minesPlaced = 0;
 
-                while (minesPlaced < MINE_COUNT)
+                // First click is always safe, so we will place mines after the first click
+                if (firstClick)
                 {
-                    int row = GetRandomValue(0, GRID_SIZE - 1);
-                    int column = GetRandomValue(0, GRID_SIZE - 1);
+                    // Mines will be placed at random while keeping count of placed mines to avoid overlapping mines
+                    int minesPlaced = 0;
 
-                    if (mines[row][column] == 0 && !(row == clickRow && column == clickColumn))
+                    while (minesPlaced < MINE_COUNT)
                     {
-                        mines[row][column] = 1;
-                        minesPlaced++;
-                    }
-                }
-                fillNumbers();
-                firstClick = false;
-            }
-            revealTiles(clickRow, clickColumn);
+                        int row = GetRandomValue(0, GRID_SIZE - 1);
+                        int column = GetRandomValue(0, GRID_SIZE - 1);
 
-            if (mines[clickRow][clickColumn] == 1)
+                        if (mines[row][column] == 0 && !(row == clickRow && column == clickColumn))
+                        {
+                            mines[row][column] = 1;
+                            minesPlaced++;
+                        }
+                    }
+                    fillNumbers();
+                    firstClick = false;
+                }
+                revealOpenTiles(clickRow, clickColumn);
+
+                if (mines[clickRow][clickColumn] == 1)
+                {
+                    mines[clickRow][clickColumn] = 2;
+                    revealAllMines();
+                    gameOver = true;
+                }
+            }
+        }
+        if (!gameOver && IsMouseButtonPressed(MOUSE_BUTTON_RIGHT))
+        {
+            int clickRow = GetMouseY() / CELL;
+            int clickColumn = GetMouseX() / CELL;
+
+            if (revealedTiles[clickRow][clickColumn] == 0)
             {
-                mines[clickRow][clickColumn] = 2;
-                revealAllMines();
-                gameOver = true;
+                flaggedTiles[clickRow][clickColumn] = !flaggedTiles[clickRow][clickColumn];
             }
         }
         BeginDrawing();
 
         ClearBackground(RAYWHITE);
 
-        drawGameBoard(hoverTile, hiddenTile, openTile, mineTile, mineExplodedTile, numberTile);
+        drawGameBoard(hoverTile, hiddenTile, openTile, flagTile, mineTile, mineExplodedTile, numberTile);
 
         EndDrawing();
     }
@@ -208,6 +232,7 @@ int main(void)
     UnloadTexture(hoverTile);
     UnloadTexture(hiddenTile);
     UnloadTexture(openTile);
+    UnloadTexture(flagTile);
     UnloadTexture(mineTile);
     UnloadTexture(mineExplodedTile);
     for (int i = 1; i <= 8; i++)
