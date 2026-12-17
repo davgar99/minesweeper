@@ -137,6 +137,21 @@ void revealAllMines(void)
     }
 }
 
+bool checkWinCondition(void)
+{
+    for (int row = 0; row < GRID_SIZE; row++)
+    {
+        for (int column = 0; column < GRID_SIZE; column++)
+        {
+            if (mines[row][column] == 0 && revealedTiles[row][column] == 0)
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 int main(void)
 {
     // Game window size will be the same size as the game board
@@ -165,6 +180,7 @@ int main(void)
         [8] = LoadTexture("assets/num_8.png")};
 
     bool gameOver = false;
+    bool gameWon = false;
     bool firstClick = true;
 
     // Main game loop
@@ -207,6 +223,12 @@ int main(void)
                     revealAllMines();
                     gameOver = true;
                 }
+            }
+
+            if (!gameOver && checkWinCondition())
+            {
+                gameOver = true;
+                gameWon = true;
             }
         }
         if (!gameOver && IsMouseButtonPressed(MOUSE_BUTTON_RIGHT))
