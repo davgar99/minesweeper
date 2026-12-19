@@ -82,6 +82,7 @@ int countMinesAround(int row, int column)
     return count;
 }
 
+// Fill the numbers array with the count of adjacent mines for each cell
 void fillNumbers(void)
 {
     for (int row = 0; row < GRID_SIZE; row++)
@@ -96,6 +97,7 @@ void fillNumbers(void)
     }
 }
 
+// Reveal all open tiles recursively when the player clicks on a tile with no adjacent mines
 void revealOpenTiles(int row, int column)
 {
     if (row < 0 || row >= GRID_SIZE || column < 0 || column >= GRID_SIZE)
@@ -123,6 +125,7 @@ void revealOpenTiles(int row, int column)
     }
 }
 
+// Reveal all mines on the board when the player clicks on a mine and loses the game
 void revealAllMines(void)
 {
     for (int row = 0; row < GRID_SIZE; row++)
@@ -137,6 +140,7 @@ void revealAllMines(void)
     }
 }
 
+// Check if all non-mine tiles have been revealed
 bool checkWinCondition(void)
 {
     for (int row = 0; row < GRID_SIZE; row++)
@@ -157,7 +161,7 @@ int main(void)
     // Game window size will be the same size as the game board
     const int screenWidth = GRID_SIZE * CELL;
     const int screenHeight = GRID_SIZE * CELL;
-    const char *gameTitle = "Minesweeper";
+    const char *const gameTitle = "Minesweeper";
     const int gameFPS = 60;
 
     InitWindow(screenWidth, screenHeight, gameTitle);
